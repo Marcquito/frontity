@@ -6,7 +6,7 @@ We really appreciate your interest to contribute to Frontity! Any kind of contri
 
 There is a detailed guide about how to contribute coding at our docs: [Code Contributions](https://docs.frontity.org/contributing/code-contribution-guide), but if you are looking for a quick guide, these are the main steps:
 
-**Prerequisites:** Node 10 (or newer) installed in your computer.
+**Prerequisites:** Node.js 22 or newer. Node 24 was tested as well. See [MODERNIZATION.md](./MODERNIZATION.md).
 
 1. Fork this [repository](https://github.com/frontity/frontity) and clone your fork.
 2. Run ```npm install``` in the root folder.

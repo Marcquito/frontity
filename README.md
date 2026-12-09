@@ -6,6 +6,8 @@
 
 > Thanks!
 
+This repository is Marc's personal fork. Development continues from the `beta` branch (React 18 and webpack 5). See [MODERNIZATION.md](./MODERNIZATION.md) for the Node.js versions that were tested and how to run the sample project against a local WordPress REST API.
+
 <br>
 
 <br>
