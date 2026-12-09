@@ -1,17 +1,23 @@
-import mock from "mock-fs";
-import { realpathSync } from "fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
+import { join } from "path";
 import { readConfigurationsFromConfigFiles } from "../read-configuration";
 
-const projectDir = realpathSync(tmpdir());
-
 describe("Read configurations", () => {
+  let projectDir: string;
+  let previousCwd: string | undefined;
+
   beforeEach(() => {
+    previousCwd = process.env.CWD;
+    projectDir = mkdtempSync(join(tmpdir(), "frontity-read-config-"));
     process.env.CWD = projectDir;
   });
+
   afterEach(() => {
-    mock.restore();
+    process.env.CWD = previousCwd;
+    rmSync(projectDir, { recursive: true, force: true });
   });
+
   it("Should read and return configuration functions based on the name exports", async () => {
     const sites = [
       {
@@ -21,18 +27,17 @@ describe("Read configurations", () => {
       },
     ];
 
-    mock({
-      // We only mock `foo` package so we can test that the `bar` package is excluded
-      [`${projectDir}/node_modules/foo/frontity.config.js`]: `
-        // We use the commonjs syntax since otherwise Jest will not be able to read this 'mocked' file
-        module.exports.fooConfig = () => {};
-        `,
-    });
+    // mock-fs does not intercept Jest's dynamic import() on Node 22+, so the
+    // fixture has to be a real file. `bar` is intentionally missing.
+    const configDir = join(projectDir, "node_modules", "foo");
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(
+      join(configDir, "frontity.config.js"),
+      "module.exports.fooConfig = () => {};\n"
+    );
 
-    // Reading the current configurations
     const configs = await readConfigurationsFromConfigFiles(sites);
 
-    // Expect the configs to contain only an entry, called `fooConfig`
     expect(configs).toMatchInlineSnapshot(`
       Object {
         "default": Array [

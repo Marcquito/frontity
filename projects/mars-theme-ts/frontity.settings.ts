@@ -36,7 +36,9 @@ const settings: Settings<WpSource | MarsTheme> = {
       name: "@frontity/wp-source",
       state: {
         source: {
-          url: "https://test.frontity.org",
+          // Site origin. Frontity appends /wp-json. Override for LocalWP:
+          // WORDPRESS_URL=http://localhost:10008 npx frontity dev
+          url: process.env.WORDPRESS_URL || "https://test.frontity.org",
         },
       },
     },
