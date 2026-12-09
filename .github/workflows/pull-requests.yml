@@ -8,6 +8,10 @@ jobs:
   tasks:
     runs-on: ubuntu-latest
     if: github.event.repository.full_name == github.repository
+    permissions:
+      checks: write
+      pull-requests: write
+      contents: read
 
     steps:
       - uses: kentaro-m/task-completed-checker-action@v0.1.0

@@ -15,6 +15,8 @@ The upstream [frontity/frontity](https://github.com/frontity/frontity) repositor
 
 Node 18 and 20 were not part of this pass. `package.json` sets `"engines": { "node": ">=22" }`. `.nvmrc` is `22`.
 
+GitHub Actions on the modernization pull request passed unit tests on Node 22 and 24, CLI filesystem end-to-end tests on Ubuntu, macOS, and Windows, and CLI Docker tests on `node:22-alpine` and `node:24-alpine`.
+
 ## Install
 
 From the repository root:
@@ -133,11 +135,11 @@ Startup on Node 22 prints warnings and continues:
 
 Not run in this environment, and not treated as part of the Node 22 bar:
 
-- **Cypress e2e** (`e2e/`, `.github/workflows/e2e-gh-actions.yml`, `e2e-bs-dev.yml`). Cypress 6.8.0, chromedriver 89, and a WordPress 6.0/6.1 fixture. Cypress 6 does not drive a current Chrome. BrowserStack jobs also need secrets this fork does not have. Treat that suite as obsolete until Cypress and the WordPress fixture are replaced.
+- **Cypress e2e** (`e2e/`, `.github/workflows/e2e-gh-actions.yml`, `e2e-bs-dev.yml`). Cypress 6.8.0, chromedriver 89, and a WordPress 6.0/6.1 fixture. `cd e2e && npm ci` fails on Node 22 because `fibers` builds with `node-gyp` 5 and throws `Cannot assign to read only property 'cflags'`. Cypress 6 also does not drive a current Chrome. The GitHub Actions Cypress workflow is `workflow_dispatch` only so it does not fail pull requests. BrowserStack jobs need secrets this fork does not have. Treat that suite as obsolete until Cypress and the WordPress fixture are replaced.
 - **Selenium / BrowserStack** workflows. Same constraint.
 - **CLI Docker e2e.** Needs Docker. The workflow now builds `node:22-alpine` and `node:24-alpine`. It was not executed here.
 - **CLI filesystem e2e** (`packages/frontity` `test:cli-e2e:filesystem`). It runs `frontity create` against the public npm registry. Not used to prove this monorepo.
-- **Lighthouse workflow.** Deploys the starters to Vercel with `NOW_TOKEN`, which this fork does not have.
+- **Lighthouse workflow.** Deploys the starters to Vercel with `NOW_TOKEN`. The production bundles compiled on CI; Vercel then exited with `option requires argument: --token` because this fork has no token. The job is skipped unless `NOW_TOKEN` is set.
 - **Release workflow.** Still configured to `npx changeset publish` on `master`. Do not run it.
 
 ## Next steps
